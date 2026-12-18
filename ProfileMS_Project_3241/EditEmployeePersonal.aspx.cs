@@ -2,6 +2,7 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
+using System.Net.Mail;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -57,34 +58,53 @@ namespace BophaKhmer
             }
         }
 
+        private static bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new MailAddress(email);
+                return string.Equals(addr.Address, email, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
+        }
+
         protected void btnSave_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFirstName.Text) || string.IsNullOrWhiteSpace(txtLastName.Text))
+            if (string.IsNullOrWhiteSpace(txtFirstName.Text) ||
+                string.IsNullOrWhiteSpace(txtLastName.Text) ||
+                string.IsNullOrWhiteSpace(ddlGender.SelectedValue) ||
+                string.IsNullOrWhiteSpace(txtDOB.Text) ||
+                string.IsNullOrWhiteSpace(txtNationality.Text) ||
+                string.IsNullOrWhiteSpace(txtEthnicity.Text) ||
+                string.IsNullOrWhiteSpace(txtPersonalEmail.Text) ||
+                string.IsNullOrWhiteSpace(txtWorkEmail.Text) ||
+                string.IsNullOrWhiteSpace(txtPersonalPhone.Text) ||
+                string.IsNullOrWhiteSpace(ddlMarital.SelectedValue) ||
+                string.IsNullOrWhiteSpace(txtAddress.Text) ||
+                string.IsNullOrWhiteSpace(ddlProfileStatus.SelectedValue))
             {
-                ShowAlert("First Name and Last Name are required.");
+                ShowAlert("All personal information fields are required.");
                 return;
             }
 
-            // Validate Date of Birth (must be >= 18 years old if provided)
-            DateTime? dobValue = null;
-            if (!string.IsNullOrWhiteSpace(txtDOB.Text))
+            if (!IsValidEmail(txtPersonalEmail.Text.Trim()) || !IsValidEmail(txtWorkEmail.Text.Trim()))
             {
-                if (!DateTime.TryParse(txtDOB.Text, out DateTime parsedDob))
-                {
-                    ShowAlert("Invalid Date of Birth format.");
-                    return;
-                }
-                if (!ValidationHelper.IsAtLeastAge(parsedDob, 18))
-                {
-                    ShowAlert("Employee must be at least 18 years old.");
-                    return;
-                }
-                dobValue = parsedDob;
+                ShowAlert("Please enter valid Personal Email and Work Email addresses.");
+                return;
             }
 
-            // Validate Profile Picture (Upload or URL — block MP3/MP4 and non-image files)
-            string profilePicPath = txtProfilePic.Text.Trim();
+            if (!DateTime.TryParse(txtDOB.Text, out DateTime parsedDob))
+            {
+                ShowAlert("Invalid Date of Birth format.");
+                return;
+            }
+            if (!ValidationHelper.IsAtLeastAge(parsedDob, 18))
+            {
+                ShowAlert("Employee must be at least 18 years old.");
+                return;
+            }
 
+            string profilePicPath = txtProfilePic.Text.Trim();
             if (fuProfilePic.HasFile)
             {
                 string contentType = (fuProfilePic.PostedFile.ContentType ?? string.Empty).ToLower();
@@ -105,22 +125,19 @@ namespace BophaKhmer
                 profilePicPath = "~/Uploads/" + fileName;
                 txtProfilePic.Text = profilePicPath;
             }
-            else if (!string.IsNullOrEmpty(profilePicPath))
+            else if (string.IsNullOrEmpty(profilePicPath))
             {
-                if (!ValidationHelper.IsValidImageUrl(profilePicPath))
-                {
-                    ShowAlert("Invalid profile picture URL. MP3/MP4 files are not allowed and the URL must be valid.");
-                    return;
-                }
+                ShowAlert("Profile Picture URL or uploaded image file is required.");
+                return;
             }
-            else
+            else if (!ValidationHelper.IsValidImageUrl(profilePicPath))
             {
-                profilePicPath = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+                ShowAlert("Invalid profile picture URL. MP3/MP4 files are not allowed and the URL must be valid.");
+                return;
             }
 
             try
             {
-                // 1) Update the employees table (personal fields)
                 string query = @"
                     UPDATE employees SET 
                         first_name = @FName, last_name = @LName, gender = @Gender, 
@@ -137,19 +154,17 @@ namespace BophaKhmer
                     new SqlParameter("@Marital", ddlMarital.SelectedValue),
                     new SqlParameter("@Pic", profilePicPath),
                     new SqlParameter("@PStatus", ddlProfileStatus.SelectedValue),
-                    new SqlParameter("@DOB", dobValue.HasValue ? (object)dobValue.Value : DBNull.Value),
-                    new SqlParameter("@Nationality", string.IsNullOrEmpty(txtNationality.Text) ? (object)DBNull.Value : txtNationality.Text.Trim()),
-                    new SqlParameter("@Ethnicity", string.IsNullOrEmpty(txtEthnicity.Text) ? (object)DBNull.Value : txtEthnicity.Text.Trim()),
-                    new SqlParameter("@PEmail", string.IsNullOrEmpty(txtPersonalEmail.Text) ? (object)DBNull.Value : txtPersonalEmail.Text.Trim()),
-                    new SqlParameter("@WEmail", string.IsNullOrEmpty(txtWorkEmail.Text) ? (object)DBNull.Value : txtWorkEmail.Text.Trim()),
-                    new SqlParameter("@Phone", string.IsNullOrEmpty(txtPersonalPhone.Text) ? (object)DBNull.Value : txtPersonalPhone.Text.Trim()),
-                    new SqlParameter("@Address", string.IsNullOrEmpty(txtAddress.Text) ? (object)DBNull.Value : txtAddress.Text.Trim()),
+                    new SqlParameter("@DOB", parsedDob),
+                    new SqlParameter("@Nationality", txtNationality.Text.Trim()),
+                    new SqlParameter("@Ethnicity", txtEthnicity.Text.Trim()),
+                    new SqlParameter("@PEmail", txtPersonalEmail.Text.Trim()),
+                    new SqlParameter("@WEmail", txtWorkEmail.Text.Trim()),
+                    new SqlParameter("@Phone", txtPersonalPhone.Text.Trim()),
+                    new SqlParameter("@Address", txtAddress.Text.Trim()),
                     new SqlParameter("@Id", EmpId)
                 });
 
-                // 2) Keep employment_records in sync so EmployeeList shows the right status
                 string mappedEmpStatus = MapProfileToEmploymentStatus(ddlProfileStatus.SelectedValue);
-
                 DatabaseHelper.ExecuteNonQuery(@"
                     UPDATE employment_records SET
                         employment_status = @EmpStatus,
@@ -160,7 +175,6 @@ namespace BophaKhmer
                         new SqlParameter("@Id", EmpId)
                     });
 
-                // 3) Log Activity
                 DatabaseHelper.ExecuteNonQuery(
                     "INSERT INTO activity_logs (user_id, employee_id, action_type, description, ip_address) VALUES (@UId, @EId, 'Update Employee', @Desc, @IP)",
                     new[] {
@@ -170,9 +184,10 @@ namespace BophaKhmer
                         new SqlParameter("@IP", Request.UserHostAddress)
                     });
 
-                // 4) Success popup
+                LoadData();
+
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "success",
-                    "Swal.fire({icon:'success', title:'Updated!', text:'Personal info saved.', confirmButtonColor:'#d97706', heightAuto:false, scrollbarPadding:false}).then(()=>{ window.location='EmployeeList.aspx'; });", true);
+                    "Swal.fire({icon:'success', title:'Updated!', text:'Personal info updated.', confirmButtonColor:'#d97706', heightAuto:false, scrollbarPadding:false});", true);
             }
             catch (Exception ex)
             {

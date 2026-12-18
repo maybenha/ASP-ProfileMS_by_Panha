@@ -48,6 +48,40 @@ namespace BophaKhmer
 
         protected void btnSave_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtPosition.Text) ||
+                string.IsNullOrWhiteSpace(ddlDept.SelectedValue) ||
+                string.IsNullOrWhiteSpace(ddlEmpType.SelectedValue) ||
+                string.IsNullOrWhiteSpace(ddlEmpStatus.SelectedValue) ||
+                string.IsNullOrWhiteSpace(txtStartDate.Text) ||
+                string.IsNullOrWhiteSpace(txtEndDate.Text) ||
+                string.IsNullOrWhiteSpace(txtContractEnd.Text) ||
+                string.IsNullOrWhiteSpace(txtTeam.Text) ||
+                string.IsNullOrWhiteSpace(txtWorkLocation.Text))
+            {
+                ShowAlert("All employment fields are required.");
+                return;
+            }
+
+            if (!DateTime.TryParse(txtStartDate.Text, out DateTime startDate) ||
+                !DateTime.TryParse(txtEndDate.Text, out DateTime endDate) ||
+                !DateTime.TryParse(txtContractEnd.Text, out DateTime contractEndDate))
+            {
+                ShowAlert("Please enter valid dates for Start Date, End Date, and Contract End Date.");
+                return;
+            }
+
+            if (endDate.Date < startDate.Date)
+            {
+                ShowAlert("End Date cannot be earlier than Start Date.");
+                return;
+            }
+
+            if (contractEndDate.Date < startDate.Date)
+            {
+                ShowAlert("Contract End Date cannot be earlier than Start Date.");
+                return;
+            }
+
             try
             {
                 string check = "SELECT COUNT(*) FROM employment_records WHERE employee_id = @Id";
@@ -65,11 +99,11 @@ namespace BophaKhmer
                         new SqlParameter("@Dept", ddlDept.SelectedValue),
                         new SqlParameter("@Type", ddlEmpType.SelectedValue),
                         new SqlParameter("@Status", ddlEmpStatus.SelectedValue),
-                        new SqlParameter("@Start", string.IsNullOrEmpty(txtStartDate.Text) ? (object)DBNull.Value : txtStartDate.Text),
-                        new SqlParameter("@End", string.IsNullOrEmpty(txtEndDate.Text) ? (object)DBNull.Value : txtEndDate.Text),
-                        new SqlParameter("@Team", string.IsNullOrEmpty(txtTeam.Text) ? (object)DBNull.Value : txtTeam.Text.Trim()),
-                        new SqlParameter("@Loc", string.IsNullOrEmpty(txtWorkLocation.Text) ? (object)DBNull.Value : txtWorkLocation.Text.Trim()),
-                        new SqlParameter("@ContractEnd", string.IsNullOrEmpty(txtContractEnd.Text) ? (object)DBNull.Value : txtContractEnd.Text),
+                        new SqlParameter("@Start", startDate),
+                        new SqlParameter("@End", endDate),
+                        new SqlParameter("@Team", txtTeam.Text.Trim()),
+                        new SqlParameter("@Loc", txtWorkLocation.Text.Trim()),
+                        new SqlParameter("@ContractEnd", contractEndDate),
                         new SqlParameter("@Id", EmpId)
                     });
                 }
@@ -84,21 +118,29 @@ namespace BophaKhmer
                         new SqlParameter("@Dept", ddlDept.SelectedValue),
                         new SqlParameter("@Type", ddlEmpType.SelectedValue),
                         new SqlParameter("@Status", ddlEmpStatus.SelectedValue),
-                        new SqlParameter("@Start", string.IsNullOrEmpty(txtStartDate.Text) ? (object)DBNull.Value : txtStartDate.Text),
-                        new SqlParameter("@End", string.IsNullOrEmpty(txtEndDate.Text) ? (object)DBNull.Value : txtEndDate.Text),
-                        new SqlParameter("@Team", string.IsNullOrEmpty(txtTeam.Text) ? (object)DBNull.Value : txtTeam.Text.Trim()),
-                        new SqlParameter("@Loc", string.IsNullOrEmpty(txtWorkLocation.Text) ? (object)DBNull.Value : txtWorkLocation.Text.Trim()),
-                        new SqlParameter("@ContractEnd", string.IsNullOrEmpty(txtContractEnd.Text) ? (object)DBNull.Value : txtContractEnd.Text)
+                        new SqlParameter("@Start", startDate),
+                        new SqlParameter("@End", endDate),
+                        new SqlParameter("@Team", txtTeam.Text.Trim()),
+                        new SqlParameter("@Loc", txtWorkLocation.Text.Trim()),
+                        new SqlParameter("@ContractEnd", contractEndDate)
                     });
                 }
 
+                LoadData();
+
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "success",
-                    "Swal.fire({icon:'success', title:'Updated!', text:'Employment record saved.', confirmButtonColor:'#0d9488'}).then(()=>{ window.location='EmployeeList.aspx'; });", true);
+                    "Swal.fire({icon:'success', title:'Updated!', text:'Employment record updated.', confirmButtonColor:'#0d9488', heightAuto:false, scrollbarPadding:false});", true);
             }
             catch (Exception ex)
             {
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "error", $"Swal.fire('Error', '{ex.Message.Replace("'", "\\'")}', 'error');", true);
+                ShowAlert(ex.Message);
             }
+        }
+
+        private void ShowAlert(string msg)
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "error",
+                $"Swal.fire({{icon:'error', title:'Error', text:'{msg.Replace("'", "\\'")}', heightAuto:false, scrollbarPadding:false}});", true);
         }
     }
 }

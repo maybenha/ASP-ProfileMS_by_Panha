@@ -30,36 +30,55 @@ namespace BophaKhmer
         {
             try
             {
-                // Existing IDs in DB
+                List<string> formIds = GetSubmittedIds("fam");
+
+                // Validate all submitted rows first
+                foreach (string id in formIds)
+                {
+                    string rel = Request.Form[$"fam_rel_{id}"]?.Trim();
+                    string name = Request.Form[$"fam_name_{id}"]?.Trim();
+                    string dob = Request.Form[$"fam_dob_{id}"]?.Trim();
+                    string status = Request.Form[$"fam_status_{id}"]?.Trim();
+                    string addr = Request.Form[$"fam_addr_{id}"]?.Trim();
+                    string phone = Request.Form[$"fam_phone_{id}"]?.Trim();
+                    string social = Request.Form[$"fam_social_{id}"]?.Trim();
+
+                    if (string.IsNullOrEmpty(rel) || string.IsNullOrEmpty(name) || string.IsNullOrEmpty(dob) ||
+                        string.IsNullOrEmpty(status) || string.IsNullOrEmpty(addr) || string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(social))
+                    {
+                        ShowAlert("All fields are required for every family member.");
+                        return;
+                    }
+
+                    if (!DateTime.TryParse(dob, out DateTime parsedDob) || parsedDob.Date > DateTime.Today)
+                    {
+                        ShowAlert("Please provide a valid Date of Birth (not in the future) for all family members.");
+                        return;
+                    }
+                }
+
                 DataTable existing = DatabaseHelper.ExecuteQuery(
                     "SELECT family_id FROM family_members WHERE employee_id = @Id",
                     new[] { new SqlParameter("@Id", EmpId) });
                 HashSet<string> existingIds = new HashSet<string>();
                 foreach (DataRow row in existing.Rows) existingIds.Add(row["family_id"].ToString());
 
-                // All submitted IDs (from DB rows + JS rows)
-                List<string> formIds = GetSubmittedIds("fam");
-
-                // 1. Delete rows removed from the UI
                 foreach (string id in existingIds)
                     if (!formIds.Contains(id))
                         DatabaseHelper.ExecuteNonQuery(
                             "DELETE FROM family_members WHERE family_id = @Id",
                             new[] { new SqlParameter("@Id", id) });
 
-                // 2. Insert new rows, update existing rows
                 foreach (string id in formIds)
                 {
                     bool isNew = !existingIds.Contains(id);
-                    string rel = Request.Form[$"fam_rel_{id}"];
-                    string name = Request.Form[$"fam_name_{id}"];
-                    if (string.IsNullOrEmpty(rel) || string.IsNullOrEmpty(name)) continue;
-
-                    string dob = Request.Form[$"fam_dob_{id}"];
-                    string status = Request.Form[$"fam_status_{id}"] ?? "Alive";
-                    string addr = Request.Form[$"fam_addr_{id}"];
-                    string phone = Request.Form[$"fam_phone_{id}"];
-                    string social = Request.Form[$"fam_social_{id}"];
+                    string rel = Request.Form[$"fam_rel_{id}"].Trim();
+                    string name = Request.Form[$"fam_name_{id}"].Trim();
+                    DateTime dobVal = DateTime.Parse(Request.Form[$"fam_dob_{id}"].Trim());
+                    string status = Request.Form[$"fam_status_{id}"].Trim();
+                    string addr = Request.Form[$"fam_addr_{id}"].Trim();
+                    string phone = Request.Form[$"fam_phone_{id}"].Trim();
+                    string social = Request.Form[$"fam_social_{id}"].Trim();
                     bool isEmergency = Request.Form[$"fam_emerg_{id}"] == "true";
 
                     if (isNew)
@@ -77,11 +96,11 @@ namespace BophaKhmer
                             new SqlParameter("@EmpId", EmpId),
                             new SqlParameter("@Rel", rel),
                             new SqlParameter("@Name", name),
-                            new SqlParameter("@DOB", string.IsNullOrEmpty(dob) ? (object)DBNull.Value : dob),
+                            new SqlParameter("@DOB", dobVal),
                             new SqlParameter("@Status", status),
-                            new SqlParameter("@Address", string.IsNullOrEmpty(addr) ? (object)DBNull.Value : addr),
-                            new SqlParameter("@Phone", string.IsNullOrEmpty(phone) ? (object)DBNull.Value : phone),
-                            new SqlParameter("@Social", string.IsNullOrEmpty(social) ? (object)DBNull.Value : social),
+                            new SqlParameter("@Address", addr),
+                            new SqlParameter("@Phone", phone),
+                            new SqlParameter("@Social", social),
                             new SqlParameter("@IsEmergency", isEmergency)
                         });
                     }
@@ -102,25 +121,32 @@ namespace BophaKhmer
                         DatabaseHelper.ExecuteNonQuery(query, new[] {
                             new SqlParameter("@Rel", rel),
                             new SqlParameter("@Name", name),
-                            new SqlParameter("@DOB", string.IsNullOrEmpty(dob) ? (object)DBNull.Value : dob),
+                            new SqlParameter("@DOB", dobVal),
                             new SqlParameter("@Status", status),
-                            new SqlParameter("@Address", string.IsNullOrEmpty(addr) ? (object)DBNull.Value : addr),
-                            new SqlParameter("@Phone", string.IsNullOrEmpty(phone) ? (object)DBNull.Value : phone),
-                            new SqlParameter("@Social", string.IsNullOrEmpty(social) ? (object)DBNull.Value : social),
+                            new SqlParameter("@Address", addr),
+                            new SqlParameter("@Phone", phone),
+                            new SqlParameter("@Social", social),
                             new SqlParameter("@IsEmergency", isEmergency),
                             new SqlParameter("@Id", id)
                         });
                     }
                 }
 
+                LoadFamily();
+
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "success",
-                    "Swal.fire({icon:'success', title:'Updated!', text:'Family members saved.', confirmButtonColor:'#e11d48'}).then(()=>{ window.location='EmployeeList.aspx'; });", true);
+                    "Swal.fire({icon:'success', title:'Updated!', text:'Family members updated.', confirmButtonColor:'#e11d48', heightAuto:false, scrollbarPadding:false});", true);
             }
             catch (Exception ex)
             {
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "error",
-                    $"Swal.fire('Error', '{ex.Message.Replace("'", "\\'")}', 'error');", true);
+                ShowAlert(ex.Message);
             }
+        }
+
+        private void ShowAlert(string msg)
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "error",
+                $"Swal.fire({{icon:'error', title:'Error', text:'{msg.Replace("'", "\\'")}', heightAuto:false, scrollbarPadding:false}});", true);
         }
 
         private List<string> GetSubmittedIds(string prefix)

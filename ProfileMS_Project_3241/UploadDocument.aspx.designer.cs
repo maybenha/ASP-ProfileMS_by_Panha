@@ -42,6 +42,15 @@ namespace BophaKhmer
         protected global::System.Web.UI.WebControls.DropDownList ddlType;
 
         /// <summary>
+        /// txtOtherType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtOtherType;
+
+        /// <summary>
         /// ddlConfidentiality control.
         /// </summary>
         /// <remarks>

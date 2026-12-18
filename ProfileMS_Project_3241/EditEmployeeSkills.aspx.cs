@@ -17,7 +17,6 @@ namespace BophaKhmer
             AuthHelper.RequireAdmin(this);
             if (string.IsNullOrEmpty(EmpId)) { Response.Redirect("EmployeeList.aspx"); return; }
 
-            // Required so Request.Files receives dynamically added <input type="file"> controls
             if (Page.Form != null)
             {
                 Page.Form.Enctype = "multipart/form-data";
@@ -87,6 +86,46 @@ namespace BophaKhmer
         {
             try
             {
+                List<string> formIds = GetSubmittedIds("skill");
+
+                // Validate all submitted rows first
+                foreach (string id in formIds)
+                {
+                    string name = Request.Form[$"skill_name_{id}"]?.Trim();
+                    string level = Request.Form[$"skill_level_{id}"]?.Trim();
+                    string years = Request.Form[$"skill_years_{id}"]?.Trim();
+                    string certName = Request.Form[$"skill_cert_name_{id}"]?.Trim();
+                    string certDate = Request.Form[$"skill_cert_date_{id}"]?.Trim();
+                    string certExisting = Request.Form[$"skill_cert_existing_{id}"]?.Trim();
+                    HttpPostedFile uploadedFile = Request.Files[$"skill_cert_img_{id}"];
+                    bool hasUpload = uploadedFile != null && uploadedFile.ContentLength > 0;
+
+                    if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(level) || string.IsNullOrEmpty(years) ||
+                        string.IsNullOrEmpty(certName) || string.IsNullOrEmpty(certDate))
+                    {
+                        ShowAlert("All fields are required for every skill and certificate entry.");
+                        return;
+                    }
+
+                    if (!int.TryParse(years, out int parsedYears) || parsedYears < 0)
+                    {
+                        ShowAlert("Years of experience must be a valid non-negative number.");
+                        return;
+                    }
+
+                    if (!DateTime.TryParse(certDate, out _))
+                    {
+                        ShowAlert("Please provide a valid Certificate Issued Date.");
+                        return;
+                    }
+
+                    if (string.IsNullOrEmpty(certExisting) && !hasUpload)
+                    {
+                        ShowAlert("Certificate Image is required for every skill entry.");
+                        return;
+                    }
+                }
+
                 DataTable existing = DatabaseHelper.ExecuteQuery(
                     "SELECT skill_id FROM employee_skills WHERE employee_id = @Id",
                     new[] { new SqlParameter("@Id", EmpId) });
@@ -94,9 +133,6 @@ namespace BophaKhmer
                 HashSet<string> existingIds = new HashSet<string>();
                 foreach (DataRow row in existing.Rows) existingIds.Add(row["skill_id"].ToString());
 
-                List<string> formIds = GetSubmittedIds("skill");
-
-                // 1. Delete rows removed from the UI
                 foreach (string id in existingIds)
                 {
                     if (!formIds.Contains(id))
@@ -107,27 +143,18 @@ namespace BophaKhmer
                     }
                 }
 
-                // 2. Insert NEW rows and UPDATE existing rows
                 foreach (string id in formIds)
                 {
                     bool isNew = !existingIds.Contains(id);
-                    string name = Request.Form[$"skill_name_{id}"]?.Trim();
-                    if (string.IsNullOrEmpty(name)) continue;
-
-                    string level = Request.Form[$"skill_level_{id}"];
-                    string years = Request.Form[$"skill_years_{id}"];
-                    string certName = Request.Form[$"skill_cert_name_{id}"]?.Trim();
-                    string certDate = Request.Form[$"skill_cert_date_{id}"];
+                    string name = Request.Form[$"skill_name_{id}"].Trim();
+                    string level = Request.Form[$"skill_level_{id}"].Trim();
+                    int yearsVal = Convert.ToInt32(Request.Form[$"skill_years_{id}"].Trim());
+                    string certName = Request.Form[$"skill_cert_name_{id}"].Trim();
+                    DateTime certDateVal = DateTime.Parse(Request.Form[$"skill_cert_date_{id}"].Trim());
                     string certExisting = Request.Form[$"skill_cert_existing_{id}"]?.Trim();
 
                     HttpPostedFile uploadedFile = Request.Files[$"skill_cert_img_{id}"];
-                    string certImgPath = SaveUploadedCertificate(uploadedFile) ?? (string.IsNullOrEmpty(certExisting) ? null : certExisting);
-
-                    object yearsParam = string.IsNullOrWhiteSpace(years) ? (object)DBNull.Value : Convert.ToInt32(years);
-                    object levelParam = string.IsNullOrWhiteSpace(level) ? (object)DBNull.Value : level;
-                    object certNameParam = string.IsNullOrWhiteSpace(certName) ? (object)DBNull.Value : certName;
-                    object certImgParam = string.IsNullOrWhiteSpace(certImgPath) ? (object)DBNull.Value : certImgPath;
-                    object certDateParam = string.IsNullOrWhiteSpace(certDate) ? (object)DBNull.Value : Convert.ToDateTime(certDate);
+                    string certImgPath = SaveUploadedCertificate(uploadedFile) ?? certExisting;
 
                     if (isNew)
                     {
@@ -144,11 +171,11 @@ namespace BophaKhmer
                         DatabaseHelper.ExecuteNonQuery(query, new[] {
                             new SqlParameter("@EmpId", EmpId),
                             new SqlParameter("@Name", name),
-                            new SqlParameter("@Level", levelParam),
-                            new SqlParameter("@Years", yearsParam),
-                            new SqlParameter("@CertName", certNameParam),
-                            new SqlParameter("@CertImg", certImgParam),
-                            new SqlParameter("@CertDate", certDateParam)
+                            new SqlParameter("@Level", level),
+                            new SqlParameter("@Years", yearsVal),
+                            new SqlParameter("@CertName", certName),
+                            new SqlParameter("@CertImg", certImgPath),
+                            new SqlParameter("@CertDate", certDateVal)
                         });
                     }
                     else
@@ -166,25 +193,32 @@ namespace BophaKhmer
 
                         DatabaseHelper.ExecuteNonQuery(query, new[] {
                             new SqlParameter("@Name", name),
-                            new SqlParameter("@Level", levelParam),
-                            new SqlParameter("@Years", yearsParam),
-                            new SqlParameter("@CertName", certNameParam),
-                            new SqlParameter("@CertImg", certImgParam),
-                            new SqlParameter("@CertDate", certDateParam),
+                            new SqlParameter("@Level", level),
+                            new SqlParameter("@Years", yearsVal),
+                            new SqlParameter("@CertName", certName),
+                            new SqlParameter("@CertImg", certImgPath),
+                            new SqlParameter("@CertDate", certDateVal),
                             new SqlParameter("@Id", id),
                             new SqlParameter("@EmpId", EmpId)
                         });
                     }
                 }
 
+                LoadSkills();
+
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "success",
-                    "Swal.fire({icon:'success', title:'Updated!', text:'Skills and certificates saved.', confirmButtonColor:'#e11d48', heightAuto:false, scrollbarPadding:false}).then(()=>{ window.location='EmployeeList.aspx'; });", true);
+                    "Swal.fire({icon:'success', title:'Updated!', text:'Skills and certificates updated.', confirmButtonColor:'#e11d48', heightAuto:false, scrollbarPadding:false});", true);
             }
             catch (Exception ex)
             {
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "error",
-                    $"Swal.fire({{icon:'error', title:'Error', text:'{ex.Message.Replace("'", "\\'")}', heightAuto:false, scrollbarPadding:false}});", true);
+                ShowAlert(ex.Message);
             }
+        }
+
+        private void ShowAlert(string msg)
+        {
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "error",
+                $"Swal.fire({{icon:'error', title:'Error', text:'{msg.Replace("'", "\\'")}', heightAuto:false, scrollbarPadding:false}});", true);
         }
 
         private List<string> GetSubmittedIds(string prefix)

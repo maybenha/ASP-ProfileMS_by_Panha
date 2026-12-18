@@ -75,6 +75,8 @@
             flex-direction: column;
             justify-content: flex-start;
             min-height: 0;
+            overflow-y: auto;
+            padding-right: 4px;
         }
         .right-panel {
             display: flex;
@@ -142,13 +144,8 @@
             gap: 10px;
             padding: 10px 14px;
         }
-        .file-upload-wrapper.has-file .file-upload-icon {
-            font-size: 1.3rem;
-            margin-bottom: 0;
-        }
-        .file-upload-wrapper.has-file .file-upload-sub {
-            display: none;
-        }
+        .file-upload-wrapper.has-file .file-upload-icon { font-size: 1.3rem; margin-bottom: 0; }
+        .file-upload-wrapper.has-file .file-upload-sub { display: none; }
         .file-upload-wrapper:hover, .file-upload-wrapper.drag-over {
             background: #eff6ff;
             border-color: #2563eb;
@@ -159,7 +156,7 @@
         .file-upload-icon { font-size: 2.3rem; color: #2563eb; margin-bottom: 8px; }
         .file-upload-text { font-weight: 700; color: #0f172a; font-size: 0.9rem; }
 
-        /* Pre-Upload File Preview Card (fits right panel without scroll) */
+        /* Pre-Upload File Preview Card */
         .pre-upload-preview {
             margin-top: 10px;
             flex: 1;
@@ -173,15 +170,8 @@
             box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
         }
         .preview-meta-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #e2e8f0;
-            margin-bottom: 10px;
-            flex-shrink: 0;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; flex-shrink: 0;
         }
         .preview-file-badge {
             display: inline-flex; align-items: center; gap: 6px;
@@ -189,50 +179,22 @@
             font-weight: 800; font-size: 0.72rem; padding: 3px 9px; border-radius: 999px;
         }
         .preview-stage {
-            flex: 1;
-            min-height: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f8fafc;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-            padding: 8px;
-            text-align: center;
-            overflow: hidden;
+            flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+            background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; padding: 8px; text-align: center; overflow: hidden;
         }
-        .preview-stage img {
-            max-width: 100%;
-            max-height: 100%;
-            border-radius: 8px;
-            object-fit: contain;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-        }
-        .preview-stage iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 8px;
-            background: #fff;
-        }
+        .preview-stage img { max-width: 100%; max-height: 100%; border-radius: 8px; object-fit: contain; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }
+        .preview-stage iframe { width: 100%; height: 100%; border: none; border-radius: 8px; background: #fff; }
 
         .card-footer-row {
-            flex-shrink: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1.5px solid #e2e8f0;
+            flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+            margin-top: 14px; padding-top: 12px; border-top: 1.5px solid #e2e8f0;
         }
 
         /* Buttons */
         .btn-back-ui {
             display: inline-flex; align-items: center; gap: 6px;
             background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a;
-            font-weight: 700; font-size: 0.85rem; padding: 8px 16px;
-            border-radius: 10px; text-decoration: none; transition: 0.15s;
+            font-weight: 700; font-size: 0.85rem; padding: 8px 16px; border-radius: 10px; text-decoration: none; transition: 0.15s;
         }
         .btn-back-ui:hover { background: #f8fafc; border-color: #94a3b8; color: #0f172a; }
 
@@ -259,25 +221,16 @@
         .btn-confirm-ok:hover { background: #1d4ed8; color: #ffffff; transform: translateY(-1px); }
 
         /* Confirm Popup Modal */
-        #uiConfirmModal {
-            z-index: 1080 !important;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(2px);
-        }
+        #uiConfirmModal { z-index: 1080 !important; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
         #uiConfirmModal .modal-dialog { max-width: 440px; }
         #uiConfirmModal .modal-content {
-            border-radius: 24px;
-            border: 2px solid #3b82f6;
+            border-radius: 24px; border: 2px solid #3b82f6;
             box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
-            padding: 28px 24px 24px;
-            text-align: center;
-            background: #ffffff;
+            padding: 28px 24px 24px; text-align: center; background: #ffffff;
         }
         .confirm-icon-circle {
-            width: 72px; height: 72px; border-radius: 50%;
-            background: #dbeafe; color: #2563eb;
-            display: inline-flex; align-items: center; justify-content: center;
-            margin: 0 auto 18px;
+            width: 72px; height: 72px; border-radius: 50%; background: #dbeafe; color: #2563eb;
+            display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 18px;
         }
         .confirm-title { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
         .confirm-desc { font-size: 0.94rem; color: #64748b; margin-bottom: 24px; line-height: 1.5; }
@@ -339,7 +292,7 @@
 
                             <!-- Document Type -->
                             <div class="col-md-6">
-                                <span class="form-label-pill">Document Type</span>
+                                <span class="form-label-pill">Document Type <span class="text-danger">*</span></span>
                                 <asp:DropDownList ID="ddlType" runat="server" CssClass="form-select">
                                     <asp:ListItem Value="">-- Select Document Type --</asp:ListItem>
                                     <asp:ListItem>Official Announcement</asp:ListItem>
@@ -354,7 +307,20 @@
                                     <asp:ListItem>Circular / Notification</asp:ListItem>
                                     <asp:ListItem>Public Information</asp:ListItem>
                                     <asp:ListItem>Other Supporting Documents</asp:ListItem>
+                                    <asp:ListItem Value="Personal Document" Enabled="false">── Personal Documents ──</asp:ListItem>
+                                    <asp:ListItem>CV / Resume</asp:ListItem>
+                                    <asp:ListItem>National ID Card</asp:ListItem>
+                                    <asp:ListItem>Health Insurance</asp:ListItem>
+                                    <asp:ListItem>Degree Certificate</asp:ListItem>
+                                    <asp:ListItem>Employment Contract</asp:ListItem>
+                                    <asp:ListItem>Birth Certificate</asp:ListItem>
+                                    <asp:ListItem Value="Other">Other</asp:ListItem>
                                 </asp:DropDownList>
+
+                                <asp:TextBox ID="txtOtherType" runat="server"
+                                    CssClass="form-control mt-2"
+                                    placeholder="Enter custom document type..."
+                                    style="display:none;" />
                             </div>
 
                             <!-- Confidentiality -->
@@ -469,6 +435,15 @@ function formatBytes(bytes) {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 }
 
+function toggleOtherDocType() {
+    const ddl = document.getElementById('<%= ddlType.ClientID %>');
+    const txtOther = document.getElementById('<%= txtOtherType.ClientID %>');
+    if (!ddl || !txtOther) return;
+    const isOther = ddl.value === 'Other';
+    txtOther.style.display = isOther ? 'block' : 'none';
+    if (!isOther) txtOther.value = '';
+}
+
 function clearSelectedUploadFile() {
     const fu = document.getElementById('<%= fuDocument.ClientID %>');
     const dropZone = document.getElementById('dropZone');
@@ -493,37 +468,19 @@ function handleSelectedFile(file) {
 
     if (isBlockedMediaFile(file)) {
         clearSelectedUploadFile();
-        Swal.fire({
-            icon: 'error',
-            title: 'MP3 & MP4 Not Allowed',
-            text: 'Audio and video files (.mp3, .mp4) cannot be uploaded.',
-            heightAuto: false,
-            scrollbarPadding: false
-        });
+        Swal.fire({ icon: 'error', title: 'MP3 & MP4 Not Allowed', text: 'Audio and video files (.mp3, .mp4) cannot be uploaded.', heightAuto: false, scrollbarPadding: false });
         return false;
     }
 
     if (!isAllowedDocFile(file)) {
         clearSelectedUploadFile();
-        Swal.fire({
-            icon: 'warning',
-            title: 'Unsupported File Type',
-            text: 'Only PDF, JPG, PNG, DOC, and DOCX files are allowed.',
-            heightAuto: false,
-            scrollbarPadding: false
-        });
+        Swal.fire({ icon: 'warning', title: 'Unsupported File Type', text: 'Only PDF, JPG, PNG, DOC, and DOCX files are allowed.', heightAuto: false, scrollbarPadding: false });
         return false;
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
         clearSelectedUploadFile();
-        Swal.fire({
-            icon: 'warning',
-            title: 'File Too Large',
-            text: 'Maximum allowed file size is 10 MB.',
-            heightAuto: false,
-            scrollbarPadding: false
-        });
+        Swal.fire({ icon: 'warning', title: 'File Too Large', text: 'Maximum allowed file size is 10 MB.', heightAuto: false, scrollbarPadding: false });
         return false;
     }
 
@@ -582,6 +539,12 @@ function renderPreUploadPreview(file) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    const ddlType = document.getElementById('<%= ddlType.ClientID %>');
+    if (ddlType) {
+        ddlType.addEventListener('change', toggleOtherDocType);
+        toggleOtherDocType();
+    }
+
     const fu = document.getElementById('<%= fuDocument.ClientID %>');
     const dropZone = document.getElementById('dropZone');
 
@@ -615,17 +578,18 @@ document.addEventListener('DOMContentLoaded', function () {
 function validateAndConfirmUpload() {
     const emp = document.getElementById('<%= ddlEmployee.ClientID %>').value;
     const title = document.getElementById('<%= txtTitle.ClientID %>').value.trim();
+    const docType = document.getElementById('<%= ddlType.ClientID %>').value;
+    const otherType = document.getElementById('<%= txtOtherType.ClientID %>').value.trim();
     const fu = document.getElementById('<%= fuDocument.ClientID %>');
     const file = fu && fu.files && fu.files[0];
 
-    if (!emp || !title || !file) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Missing Fields',
-            text: 'Employee, Document Title, and File are required.',
-            heightAuto: false,
-            scrollbarPadding: false
-        });
+    if (!emp || !title || !docType || docType === 'Personal Document' || !file) {
+        Swal.fire({ icon: 'warning', title: 'Missing Fields', text: 'Employee, Document Title, Document Type, and File are required.', heightAuto: false, scrollbarPadding: false });
+        return;
+    }
+
+    if (docType === 'Other' && !otherType) {
+        Swal.fire({ icon: 'warning', title: 'Document Type Required', text: 'Please enter a custom Document Type.', heightAuto: false, scrollbarPadding: false });
         return;
     }
 

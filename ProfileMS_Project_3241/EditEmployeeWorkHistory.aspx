@@ -14,29 +14,39 @@
         .glass-card { background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 2px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow); padding: 24px; flex: 1; min-height: 0; display: flex; flex-direction: column; border-color: #d97706; overflow-y: auto; }
         .section-title { font-size: 1rem; font-weight: 700; color: var(--blue-700); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid rgba(147, 197, 253, 0.3); display: flex; justify-content: space-between; align-items: center; }
         .form-label { font-size: 0.75rem; font-weight: 700; color: var(--blue-700); text-transform: uppercase; margin-bottom: 4px; }
-        .form-control, .form-select { border: 1.5px solid rgba(147, 197, 253, 0.6); border-radius: 10px; font-size: 0.85rem; padding: 8px 12px; background: rgba(255,255,255,0.8); color: var(--blue-800); transition: 0.2s; }
-        .form-control:focus, .form-select:focus { border-color: var(--blue-500); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); background: #fff; }
+        .form-control, .form-select { border: 1.5px solid rgba(147, 197, 253, 0.6); border-radius: 10px; font-size: 0.85rem; padding: 8px 12px; background-color: rgba(255,255,255,0.8); color: var(--blue-800); transition: 0.2s; }
+        .form-control:focus, .form-select:focus { border-color: var(--blue-500); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); background-color: #fff; }
         .form-footer { border-top: 1px solid rgba(147, 197, 253, 0.3); padding-top: 16px; margin-top: 10px; flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; }
         .btn-primary { background: linear-gradient(135deg, #d97706, #b45309); border: none; color: #fff; font-weight: 700; font-size: 0.9rem; padding: 10px 24px; border-radius: 10px; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3); transition: 0.2s; }
-        .btn-primary:hover { background: linear-gradient(135deg, #b45309, #92400e); transform: translateY(-1px); }
+        .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #b45309, #92400e); transform: translateY(-1px); }
+        .btn-primary:disabled, .btn-primary[disabled] { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
         .btn-light { background: #fff; border: 1px solid #cbd5e1; font-weight: 600; font-size: 0.9rem; padding: 10px 24px; border-radius: 10px; color: #475569; }
 
-        /* 🔥 NAVIGATION TABS */
-        .nav-pills .nav-link {
-            border: 1.5px solid rgba(147, 197, 253, 0.5); color: var(--blue-600); font-weight: 600; font-size: 0.85rem;
-            padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.6); margin-right: 4px; margin-bottom: 4px;
-        }
+        .nav-pills .nav-link { border: 1.5px solid rgba(147, 197, 253, 0.5); color: var(--blue-600); font-weight: 600; font-size: 0.85rem; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.6); margin-right: 4px; margin-bottom: 4px; }
         .nav-pills .nav-link.active { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3); }
         .nav-pills .nav-link:hover { background: #fff; color: var(--blue-800); }
 
-        /* Add Button */
         .btn-add { border: 1.5px dashed var(--blue-500); color: var(--blue-600); border-radius: 999px; font-size: 0.8rem; font-weight: 600; padding: 6px 14px; background: transparent; transition: 0.2s; }
-        .btn-add:hover { background: var(--blue-100); color: var(--blue-800); }
+        .btn-add:hover { background: #dbeafe; color: var(--blue-800); }
 
-        /* 🔥 Dynamic Row Styling */
         .dynamic-row { background: #fff; border: 1px solid rgba(147, 197, 253, 0.4); border-radius: 14px; padding: 16px; margin-bottom: 12px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .btn-remove { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #ef4444; border: 1px solid #fecaca; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
         .btn-remove:hover { background: #ef4444; color: #fff; transform: scale(1.1); }
+
+        #uiConfirmModal { z-index: 1080 !important; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); }
+        #uiConfirmModal .modal-dialog { max-width: 440px; }
+        #uiConfirmModal .modal-content { border-radius: 24px; border: 2px solid #3b82f6; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); padding: 28px 24px 24px; text-align: center; background: #ffffff; }
+        .confirm-icon-circle { width: 72px; height: 72px; border-radius: 50%; background: #dbeafe; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+        .confirm-icon-circle.is-danger { background: #fee2e2; color: #ef4444; }
+        .confirm-title { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+        .confirm-desc { font-size: 0.94rem; color: #64748b; margin-bottom: 24px; line-height: 1.5; }
+        .confirm-actions { display: flex; justify-content: center; gap: 12px; }
+        .btn-confirm-cancel { background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; font-weight: 700; font-size: 0.92rem; padding: 10px 24px; border-radius: 12px; transition: 0.15s; min-width: 115px; }
+        .btn-confirm-cancel:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-confirm-ok { background: #2563eb; border: none; color: #ffffff; font-weight: 700; font-size: 0.92rem; padding: 10px 26px; border-radius: 12px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); transition: 0.15s; min-width: 130px; }
+        .btn-confirm-ok:hover { background: #1d4ed8; transform: translateY(-1px); }
+        .btn-confirm-ok.is-danger { background: #ef4444; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35); }
+        .btn-confirm-ok.is-danger:hover { background: #dc2626; }
     </style>
 </asp:Content>
 
@@ -51,7 +61,6 @@
                 <a href="EmployeeList.aspx" class="btn btn-light rounded-pill px-3 py-2"><i class="bi bi-arrow-left me-1"></i> Back to List</a>
             </div>
 
-            <!-- 🔥 NAVIGATION TABS (Work History is Active) -->
             <ul class="nav nav-pills flex-wrap">
                 <li class="nav-item"><a class="nav-link" href='<%: "EditEmployeePersonal.aspx?id=" + Request.QueryString["id"] %>'>Personal</a></li>
                 <li class="nav-item"><a class="nav-link" href='<%: "EditEmployeeEmployment.aspx?id=" + Request.QueryString["id"] %>'>Employment</a></li>
@@ -64,33 +73,46 @@
             <div class="glass-card">
                 <h5 class="section-title">
                     <span>Previous Employment</span>
-                    <button type="button" class="btn-add" onclick="addWorkRow()"><i class="bi bi-plus-lg"></i> Add Work</button>
+                    <button type="button" class="btn-add" onclick="confirmAddWorkRow()"><i class="bi bi-plus-lg"></i> Add Work</button>
                 </h5>
 
-                <!-- Existing Rows Container (from DB) -->
                 <div id="existingWorkContainer">
                     <asp:Repeater ID="rptWork" runat="server">
                         <ItemTemplate>
                             <div class="dynamic-row" id="work_<%# Eval("work_id") %>">
-                                <button type="button" class="btn-remove" onclick="removeRow('work_<%# Eval("work_id") %>')"><i class="bi bi-x"></i></button>
+                                <button type="button" class="btn-remove" onclick="confirmRemoveWorkRow('work_<%# Eval("work_id") %>')"><i class="bi bi-x"></i></button>
                                 <input type="hidden" name="work_id_<%# Eval("work_id") %>" value="<%# Eval("work_id") %>" />
                                 <div class="row g-2">
-                                    <div class="col-md-4"><label class="form-label">Organization</label><input type="text" name="work_org_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("organization_name") %>" /></div>
-                                    <div class="col-md-4"><label class="form-label">Position</label><input type="text" name="work_pos_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("position") %>" /></div>
-                                    <div class="col-md-2"><label class="form-label">Start Date</label><input type="date" name="work_start_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("start_date") != DBNull.Value ? Convert.ToDateTime(Eval("start_date")).ToString("yyyy-MM-dd") : "" %>" /></div>
-                                    <div class="col-md-2"><label class="form-label">End Date</label><input type="date" name="work_end_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("end_date") != DBNull.Value ? Convert.ToDateTime(Eval("end_date")).ToString("yyyy-MM-dd") : "" %>" /></div>
-                                    <div class="col-md-12"><label class="form-label">Reason for Leaving</label><input type="text" name="work_reason_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("reason_for_leaving") %>" /></div>
+                                    <div class="col-md-4"><label class="form-label">Organization <span class="text-danger">*</span></label><input type="text" name="work_org_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("organization_name") %>" /></div>
+                                    <div class="col-md-4"><label class="form-label">Position <span class="text-danger">*</span></label><input type="text" name="work_pos_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("position") %>" /></div>
+                                    <div class="col-md-2"><label class="form-label">Start Date <span class="text-danger">*</span></label><input type="date" name="work_start_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("start_date") != DBNull.Value ? Convert.ToDateTime(Eval("start_date")).ToString("yyyy-MM-dd") : "" %>" /></div>
+                                    <div class="col-md-2"><label class="form-label">End Date <span class="text-danger">*</span></label><input type="date" name="work_end_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("end_date") != DBNull.Value ? Convert.ToDateTime(Eval("end_date")).ToString("yyyy-MM-dd") : "" %>" /></div>
+                                    <div class="col-md-12"><label class="form-label">Reason for Leaving <span class="text-danger">*</span></label><input type="text" name="work_reason_<%# Eval("work_id") %>" class="form-control" value="<%# Eval("reason_for_leaving") %>" /></div>
                                 </div>
                             </div>
                         </ItemTemplate>
                     </asp:Repeater>
                 </div>
 
-                <!-- 🔥 New Rows Container (from JS) -->
                 <div id="newWorkContainer"></div>
 
                 <div class="form-footer">
-                    <asp:Button ID="btnSave" runat="server" Text="Save Work History" CssClass="btn btn-primary" OnClick="btnSave_Click" />
+                    <asp:Button ID="btnSave" runat="server" Text="Update Work History" CssClass="btn btn-primary" OnClick="btnSave_Click" OnClientClick="return handleUpdateWork();" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REUSABLE CONFIRMATION POPUP MODAL -->
+    <div class="modal fade" id="uiConfirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="confirm-icon-circle" id="uiConfirmIconWrap"></div>
+                <h5 class="confirm-title" id="uiConfirmTitle">Confirm Action</h5>
+                <p class="confirm-desc" id="uiConfirmDesc">Are you sure you want to proceed?</p>
+                <div class="confirm-actions">
+                    <button type="button" class="btn-confirm-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-confirm-ok" id="uiConfirmYesBtn">Yes, Confirm</button>
                 </div>
             </div>
         </div>
@@ -99,26 +121,161 @@
     <script>
 // @ts-nocheck
 let newIndex = 1000;
+var initialFormSnapshot = '';
+var isUpdateConfirmed = false;
+var confirmCallback = null;
+
+var CONFIRM_ICONS = {
+    add: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>',
+    update: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>',
+    delete: '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'
+};
+
+function showUiConfirm(opts) {
+    var iconWrap = document.getElementById('uiConfirmIconWrap');
+    var titleEl = document.getElementById('uiConfirmTitle');
+    var descEl = document.getElementById('uiConfirmDesc');
+    var yesBtn = document.getElementById('uiConfirmYesBtn');
+
+    titleEl.textContent = opts.title || 'Confirm Action';
+    descEl.textContent = opts.message || 'Are you sure you want to continue?';
+    yesBtn.textContent = opts.confirmText || 'Yes, Confirm';
+    iconWrap.innerHTML = CONFIRM_ICONS[opts.iconType] || CONFIRM_ICONS.update;
+
+    iconWrap.classList.toggle('is-danger', !!opts.danger);
+    yesBtn.classList.toggle('is-danger', !!opts.danger);
+
+    confirmCallback = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('uiConfirmModal')).show();
+}
+
+function getFormSnapshot() {
+    var card = document.querySelector('.glass-card');
+    if (!card) return '';
+    var parts = [];
+    card.querySelectorAll('input, select, textarea').forEach(function (el) {
+        if (el.type === 'submit' || el.type === 'button') return;
+        var key = el.name || el.id || '';
+        parts.push(key + '=' + el.value);
+    });
+    return parts.join('|');
+}
+
+function updateSaveButtonState() {
+    var btn = document.getElementById('<%= btnSave.ClientID %>');
+    if (!btn) return;
+    btn.disabled = (getFormSnapshot() === initialFormSnapshot);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initialFormSnapshot = getFormSnapshot();
+    updateSaveButtonState();
+
+    var card = document.querySelector('.glass-card');
+    if (card) {
+        card.addEventListener('input', updateSaveButtonState);
+        card.addEventListener('change', updateSaveButtonState);
+    }
+
+    document.getElementById('uiConfirmYesBtn').addEventListener('click', function () {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('uiConfirmModal')).hide();
+        if (confirmCallback) {
+            var cb = confirmCallback;
+            confirmCallback = null;
+            cb();
+        }
+    });
+});
+
+function confirmAddWorkRow() {
+    showUiConfirm({
+        title: 'Confirm Add Work History',
+        message: 'Are you sure you want to add a new work history entry?',
+        confirmText: 'Yes, Add',
+        iconType: 'add',
+        danger: false,
+        onConfirm: addWorkRow
+    });
+}
 
 function addWorkRow() {
     let html = `
-                <div class="dynamic-row" id="work_${newIndex}">
-                    <button type="button" class="btn-remove" onclick="removeRow('work_${newIndex}')"><i class="bi bi-x"></i></button>
-                    <input type="hidden" name="work_id_${newIndex}" value="${newIndex}" />
-                    <div class="row g-2">
-                        <div class="col-md-4"><label class="form-label">Organization</label><input type="text" name="work_org_${newIndex}" class="form-control" placeholder="Organization" /></div>
-                        <div class="col-md-4"><label class="form-label">Position</label><input type="text" name="work_pos_${newIndex}" class="form-control" placeholder="Position" /></div>
-                        <div class="col-md-2"><label class="form-label">Start Date</label><input type="date" name="work_start_${newIndex}" class="form-control" /></div>
-                        <div class="col-md-2"><label class="form-label">End Date</label><input type="date" name="work_end_${newIndex}" class="form-control" /></div>
-                        <div class="col-md-12"><label class="form-label">Reason for Leaving</label><input type="text" name="work_reason_${newIndex}" class="form-control" placeholder="Reason for leaving" /></div>
-                    </div>
-                </div>`;
+        <div class="dynamic-row" id="work_${newIndex}">
+            <button type="button" class="btn-remove" onclick="confirmRemoveWorkRow('work_${newIndex}')"><i class="bi bi-x"></i></button>
+            <input type="hidden" name="work_id_${newIndex}" value="${newIndex}" />
+            <div class="row g-2">
+                <div class="col-md-4"><label class="form-label">Organization <span class="text-danger">*</span></label><input type="text" name="work_org_${newIndex}" class="form-control" placeholder="Organization" /></div>
+                <div class="col-md-4"><label class="form-label">Position <span class="text-danger">*</span></label><input type="text" name="work_pos_${newIndex}" class="form-control" placeholder="Position" /></div>
+                <div class="col-md-2"><label class="form-label">Start Date <span class="text-danger">*</span></label><input type="date" name="work_start_${newIndex}" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label">End Date <span class="text-danger">*</span></label><input type="date" name="work_end_${newIndex}" class="form-control" /></div>
+                <div class="col-md-12"><label class="form-label">Reason for Leaving <span class="text-danger">*</span></label><input type="text" name="work_reason_${newIndex}" class="form-control" placeholder="Reason for leaving" /></div>
+            </div>
+        </div>`;
     document.getElementById('newWorkContainer').insertAdjacentHTML('beforeend', html);
     newIndex++;
+    updateSaveButtonState();
 }
 
-function removeRow(id) {
-    document.getElementById(id).remove();
+function confirmRemoveWorkRow(id) {
+    showUiConfirm({
+        title: 'Confirm Delete Work History',
+        message: 'Are you sure you want to delete this work history entry?',
+        confirmText: 'Yes, Delete',
+        iconType: 'delete',
+        danger: true,
+        onConfirm: function () {
+            var el = document.getElementById(id);
+            if (el) el.remove();
+            updateSaveButtonState();
+        }
+    });
+}
+
+function validateWorkForm() {
+    var rows = document.querySelectorAll('.glass-card .dynamic-row');
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var idInput = row.querySelector('input[type="hidden"][name^="work_id_"]');
+        if (!idInput) continue;
+        var id = idInput.value;
+
+        var org = (row.querySelector('[name="work_org_' + id + '"]')?.value || '').trim();
+        var pos = (row.querySelector('[name="work_pos_' + id + '"]')?.value || '').trim();
+        var start = (row.querySelector('[name="work_start_' + id + '"]')?.value || '').trim();
+        var end = (row.querySelector('[name="work_end_' + id + '"]')?.value || '').trim();
+        var reason = (row.querySelector('[name="work_reason_' + id + '"]')?.value || '').trim();
+
+        if (!org || !pos || !start || !end || !reason) {
+            Swal.fire({ icon: 'warning', title: 'All Fields Required', text: 'Please fill in all fields for Work History #' + (i + 1) + '.', heightAuto: false, scrollbarPadding: false });
+            return false;
+        }
+        if (new Date(start) > new Date(end)) {
+            Swal.fire({ icon: 'error', title: 'Invalid Dates', text: 'End Date cannot be earlier than Start Date in Work History #' + (i + 1) + '.', heightAuto: false, scrollbarPadding: false });
+            return false;
+        }
+    }
+    return true;
+}
+
+function handleUpdateWork() {
+    if (isUpdateConfirmed) {
+        isUpdateConfirmed = false;
+        return true;
+    }
+    if (!validateWorkForm()) return false;
+
+    showUiConfirm({
+        title: 'Confirm Update Work History',
+        message: "Are you sure you want to update this employee's work history?",
+        confirmText: 'Yes, Update',
+        iconType: 'update',
+        danger: false,
+        onConfirm: function () {
+            isUpdateConfirmed = true;
+            document.getElementById('<%= btnSave.ClientID %>').click();
+        }
+    });
+    return false;
 }
 </script>
 </asp:Content>
