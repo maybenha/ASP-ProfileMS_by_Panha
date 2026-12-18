@@ -1,0 +1,18 @@
+﻿
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build output
+bin/
+obj/
+
+# NuGet packages (optional if using PackageReference)
+packages/
+
+# Logs
+*.log
+
+# Environment secrets
+.env
